@@ -410,13 +410,24 @@ that gateway to the Let's Encrypt backup, so the gateway deletes exactly the rec
 killed run created (IDs from lego's output) or logs a warning to delete them by hand.
 
 **Fallback certificates.** With `GATEWAY_FALLBACK_CERTS=on`, every gateway holds a
-`*.<user>.<zone>` per **live** user (`GET /gateway/fallback-labels`, gateway token: dormant
-zones get no challenge TXT and their dot names are asked by nobody). Ordered by DNS-01 through
-the backend's httpreq routes, which now accept the gateway token for live users'
-`_acme-challenge.<user>.<zone>` (counted per gateway, `ACME_GATEWAY_RATE_LIMIT`, 300/h; up to
-8 TXT values per name: the box's two plus the gateways'). No order at signup: a box's names
-go live with the zone, and install.sh / the orchestrator poll HTTPS before handing the box
-over (Trello #967).
+`*.<user>.<zone>` per **live or pending** user (`GET /gateway/fallback-labels`, gateway
+token; other dormant zones get no challenge TXT and their dot names are asked by nobody).
+Ordered by DNS-01 through the backend's httpreq routes, which accept the gateway token for
+those users' `_acme-challenge.<user>.<zone>` (counted per gateway, `ACME_GATEWAY_RATE_LIMIT`,
+300/h; up to 8 TXT values per name: the box's two plus the gateways').
+
+**Ordered at signup** (backend 2.0.72, Trello #1076). With the apex zone ours
+(`DNS_STATIC_ZONE_FILE`), the delegation of a user zone is ours too: the apex lists its NS
+as soon as the zone exists. So the backend creates the zone when the domain is assigned
+(`POST /domain`), not at the box's first registration, and marks it **pending** (Redis
+`dns:pending`, up to 24 h): listed to the gateways with `pending: true` (`liveSince` = when
+it became pending, so the coverage grace counts from there), its challenge TXT accepted and
+published in the dormant zone. It ends when the live check sees the delegation, or when the
+zone is dropped. The gateways order new labels first, so the fallback is normally held before
+the box exists. install.sh and the orchestrator then check a dot name through **every**
+gateway before handing the box over (Trello #967, #1076). The backend logs each gateway's
+time to cover a new user (`[gateways] gateway <ip> holds the fallback *.<user> <n>s after it
+became pending`).
 
 **Serving.** The front terminates a dot name when the user's decision says "no trusted box
 certificate" (`dns.certNotAfter` absent: the probe verifies the apex **and** the wildcard)
