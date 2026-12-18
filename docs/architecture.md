@@ -604,7 +604,7 @@ extension; it needs the same probe on v6.
 | **mesh-router-caddy** | Pinned xcaddy build with `caddy-dns/acmedns`; wildcard site block; entrypoint passes the user zone SNIs through instead of pinning cert0 (C3); real-LE on-demand for HTTP-01 names (§7.3, §7.4). |
 | **mesh-router-agent** | Sends hostnames with route registration; hints the backend on cert change. |
 | **Maison + mesh template** | Dot-form routes canonical, dash form as alias; nip.io routes no longer rendered. |
-| **mesh-dashboard** | Per-host state table and the owner's `gateway`/`auto` toggle (§4.3). |
+| **mesh-dashboard** | Retired (2026-12): the per-host state table and the owner's `gateway`/`auto` toggle (§4.3) have no UI. |
 | **mesh-router-gateway-cf** | Retired: staging 2026-11-09, prod 2026-11-16; repo archived. |
 | **Ops** | Zone export → git; mail moves (§9.2); second NS host; registrar delegation (Namecheap, glue first). PSL application on its own track. |
 
